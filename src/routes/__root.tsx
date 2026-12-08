@@ -13,7 +13,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header, Footer, FloatingWhatsApp } from "@/components/site/Layout";
-import ImpeccableLiveRoot from "../impeccable/ImpeccableLiveRoot";
 
 const SPLASH_CSS = `
 body.mc-lock{overflow:hidden}
@@ -337,9 +336,6 @@ function RootShell({ children }: { children: ReactNode }) {
           dangerouslySetInnerHTML={{ __html: SPLASH_MARKUP }}
         />
         {children}
-        {/* impeccable-live-tanstack-start */}
-        <ImpeccableLiveRoot />
-        {/* impeccable-live-tanstack-end */}
         <script dangerouslySetInnerHTML={{ __html: SPLASH_SCRIPT }} />
         <Scripts />
       </body>
