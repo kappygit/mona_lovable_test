@@ -18,8 +18,8 @@ const SPLASH_CSS = `
 body.mc-lock{overflow:hidden}
 #splash{position:fixed;inset:0;z-index:9999;background:#FBF5EC;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));touch-action:none;overscroll-behavior:none;overflow:hidden;opacity:1;transition:opacity 0.5s ease}
 #splash.mc-out{opacity:0;pointer-events:none}
-.mc-splash-box{width:240px;max-width:80vw}
-@media(min-width:640px){.mc-splash-box{width:320px}}
+.mc-splash-box{width:310px;max-width:86vw}
+@media(min-width:640px){.mc-splash-box{width:340px}}
 .mc-splash-svg{display:block;width:100%;height:auto;overflow:hidden}
 .mc-brand{font-family:'Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;opacity:0;transform:translateY(12px)}
 .mc-tag{font-family:'Jost','Helvetica Neue',Arial,sans-serif;font-weight:500;opacity:0}
