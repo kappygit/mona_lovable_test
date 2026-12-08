@@ -2,10 +2,12 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Film, Instagram, X } from "lucide-react";
 import { instagramEmbedUrl, site, type GalleryItem } from "@/content/site";
+import { useSplashDone } from "@/hooks/use-splash-done";
 
 export function HeroAutoplayVideo({ src, poster }: { src: string; poster: string }) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const inViewRef = useRef(true);
+  const splashDone = useSplashDone();
 
   useEffect(() => {
     const el = videoRef.current;
@@ -15,6 +17,11 @@ export function HeroAutoplayVideo({ src, poster }: { src: string; poster: string
     el.defaultMuted = true;
     el.setAttribute("muted", "");
     el.setAttribute("playsinline", "");
+
+    if (!splashDone) {
+      el.pause();
+      return;
+    }
 
     const tryPlay = () => {
       el.muted = true;
@@ -42,7 +49,7 @@ export function HeroAutoplayVideo({ src, poster }: { src: string; poster: string
 
     observer.observe(el);
     return () => observer.disconnect();
-  }, [src]);
+  }, [src, splashDone]);
 
   return (
     <div className="aspect-[4/5] w-full overflow-hidden rounded-xl bg-muted shadow-card">
@@ -50,16 +57,16 @@ export function HeroAutoplayVideo({ src, poster }: { src: string; poster: string
         ref={videoRef}
         src={src}
         poster={poster}
-        autoPlay
+        autoPlay={splashDone}
         loop
         muted
         playsInline
-        preload="metadata"
+        preload={splashDone ? "metadata" : "none"}
         disablePictureInPicture
         controlsList="nodownload"
         onCanPlay={() => {
           const el = videoRef.current;
-          if (el && inViewRef.current) {
+          if (el && splashDone && inViewRef.current) {
             el.muted = true;
             void el.play().catch(() => {});
           }
@@ -75,10 +82,12 @@ export function GalleryCard({
   item,
   onSelect,
   priority = false,
+  compact = false,
 }: {
   item: GalleryItem;
   onSelect: () => void;
   priority?: boolean;
+  compact?: boolean;
 }) {
   const isReel = item.source === "reel" || item.type === "video";
   return (
@@ -88,7 +97,9 @@ export function GalleryCard({
       className="group flex w-full flex-col text-left focus-visible:outline-none"
       aria-label={`${item.title} — view larger`}
     >
-      <div className="relative w-full overflow-hidden rounded-xl bg-muted shadow-card">
+      <div
+        className={`relative w-full overflow-hidden bg-muted shadow-card ${compact ? "rounded-lg" : "rounded-xl"}`}
+      >
         <img
           src={item.poster ?? item.src}
           alt={item.title}
@@ -105,13 +116,17 @@ export function GalleryCard({
           </span>
         )}
       </div>
-      <p className="mt-2.5 font-display text-lg leading-snug text-foreground group-hover:text-primary transition-colors">
+      <p
+        className={`mt-2.5 leading-snug text-foreground group-hover:text-primary transition-colors ${compact ? "line-clamp-2 font-display text-sm" : "font-display text-lg"}`}
+      >
         {item.title}
       </p>
-      <p className="mt-0.5 text-xs text-muted-foreground">
-        {item.category}
-        {item.highlights?.[0] ? ` · ${item.highlights[0]}` : ""}
-      </p>
+      {!compact && (
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {item.category}
+          {item.highlights?.[0] ? ` · ${item.highlights[0]}` : ""}
+        </p>
+      )}
     </button>
   );
 }

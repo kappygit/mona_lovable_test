@@ -198,7 +198,7 @@ export function VideoSlot({
         controls
         muted
         playsInline
-        preload="metadata"
+        preload="none"
       >
         Unable to load video. <a href={igHref}>Watch on Instagram</a>.
       </video>

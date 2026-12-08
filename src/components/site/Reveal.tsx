@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useSplashDone } from "@/hooks/use-splash-done";
 
 export interface RevealProps {
   children: ReactNode;
@@ -11,8 +12,10 @@ export interface RevealProps {
 export function Reveal({ children, direction = "up", delay, className = "", style }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const splashDone = useSplashDone();
 
   useEffect(() => {
+    if (!splashDone) return;
     const el = ref.current;
     if (!el) return;
 
@@ -43,7 +46,7 @@ export function Reveal({ children, direction = "up", delay, className = "", styl
     return () => {
       observer.disconnect();
     };
-  }, []);
+  }, [splashDone]);
 
   const delayStyle: CSSProperties = {
     ...(typeof delay === "number" && delay > 0 ? { "--reveal-delay": `${delay}s` } : {}),

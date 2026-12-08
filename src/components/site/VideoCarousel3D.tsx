@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX } from "lucide-react";
+import { useSplashDone } from "@/hooks/use-splash-done";
 
 export type VideoCarouselItem = {
   id: string;
@@ -28,6 +29,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
   const suppressClickUntil = useRef(0);
   const hasEntered = useRef(false);
   const prefersReducedMotion = useReducedMotion() ?? false;
+  const splashDone = useSplashDone();
 
   const navigate = useCallback(
     (direction: number) => {
@@ -42,14 +44,16 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
   const playVideo = useCallback(
     (video: VideoCarouselItem, index: number, fromInteraction = false) => {
       const element = videoRefs.current.get(video.id);
-      if (!element || prefersReducedMotion || (!isInView && !fromInteraction)) return;
+      if (!element || prefersReducedMotion || (!fromInteraction && (!splashDone || !isInView))) {
+        return;
+      }
       element.muted = index !== activeIndex || !soundEnabled;
       void element
         .play()
         .then(() => setBlockedVideos((blocked) => ({ ...blocked, [video.id]: false })))
         .catch(() => setBlockedVideos((blocked) => ({ ...blocked, [video.id]: true })));
     },
-    [activeIndex, isInView, prefersReducedMotion, soundEnabled],
+    [activeIndex, isInView, prefersReducedMotion, soundEnabled, splashDone],
   );
 
   useEffect(() => {
@@ -81,19 +85,27 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
       const element = videoRefs.current.get(video.id);
       if (!element) continue;
       element.muted = index !== activeIndex || !soundEnabled;
-      if (!isInView || prefersReducedMotion) {
+      if (!splashDone || !isInView || prefersReducedMotion) {
         element.pause();
       } else if (element.paused) {
         playVideo(video, index);
       }
     }
-  }, [activeIndex, isInView, playVideo, prefersReducedMotion, soundEnabled, videos]);
+  }, [activeIndex, isInView, playVideo, prefersReducedMotion, soundEnabled, splashDone, videos]);
 
   useEffect(() => {
-    if (!isInView || isHovered || isDragging || prefersReducedMotion || videos.length < 2) return;
+    if (
+      !splashDone ||
+      !isInView ||
+      isHovered ||
+      isDragging ||
+      prefersReducedMotion ||
+      videos.length < 2
+    )
+      return;
     const interval = window.setInterval(() => navigate(1), 5000);
     return () => window.clearInterval(interval);
-  }, [isDragging, isHovered, isInView, navigate, prefersReducedMotion, videos.length]);
+  }, [isDragging, isHovered, isInView, navigate, prefersReducedMotion, splashDone, videos.length]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -236,11 +248,11 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
                     }}
                     src={video.src}
                     poster={video.poster}
-                    autoPlay={isInView && !prefersReducedMotion}
+                    autoPlay={splashDone && isInView && !prefersReducedMotion}
                     muted={!isCenter || !soundEnabled}
                     loop
                     playsInline
-                    preload={prefersReducedMotion ? "auto" : "metadata"}
+                    preload="none"
                     className="h-full w-full object-cover"
                     aria-label={video.title ?? "Carousel video"}
                     onLoadedData={(event) => {

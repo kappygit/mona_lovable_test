@@ -128,12 +128,15 @@
   transition:
     opacity 0.2s ease,
     transform 0.2s ease;
+
   &:hover {
     opacity: 0.92;
   }
+
   &:active {
     transform: translateY(1px);
   }
+
   &:disabled {
     opacity: 0.6;
     cursor: not-allowed;
@@ -154,6 +157,7 @@
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
+
   &:hover {
     background: var(--color-secondary);
   }
@@ -167,6 +171,7 @@
   border: 1px solid var(--color-input);
   background: var(--color-card);
   font-size: 1rem;
+
   &:focus {
     outline: 2px solid var(--color-ring);
     outline-offset: 1px;
@@ -175,6 +180,7 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -190,15 +196,19 @@
   transition-delay: var(--reveal-delay, 0s);
   will-change: transform, opacity;
 }
+
 .reveal-left {
   transform: translateX(-40px);
 }
+
 .reveal-right {
   transform: translateX(40px);
 }
+
 .reveal-up {
   transform: translateY(20px);
 }
+
 .reveal.is-visible {
   opacity: 1;
   transform: none;
@@ -209,6 +219,213 @@
     transition: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Luxury Preloader (Mohini Creation) */
+html[data-splash-skip="1"] .splash-overlay {
+  display: none !important;
+}
+
+body.splash-no-scroll {
+  overflow: hidden;
+}
+
+.splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  background-color: #faf7f2;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+
+.splash-overlay--exiting {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-logo-wrap {
+  width: min(260px, 78vw);
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s ease;
+}
+
+@media (min-width: 768px) {
+  .splash-logo-wrap {
+    width: 340px;
+  }
+}
+
+.splash-overlay--exiting .splash-logo-wrap {
+  opacity: 0;
+  transform: translateY(-12px) scale(0.985);
+}
+
+.splash-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.splash-brand {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(22px);
+}
+
+.splash-tag {
+  font-family: "Jost", "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  opacity: 0;
+}
+
+/* 1. 0.0s - 0.6s: Arch & Emblem Reveal */
+.splash-arch-outline {
+  stroke-dasharray: 347;
+  stroke-dashoffset: 347;
+}
+
+.splash-arch-fill {
+  opacity: 0;
+}
+
+.splash-overlay--started .splash-arch-outline {
+  animation: splash-draw-arch 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0s forwards;
+}
+
+.splash-overlay--started .splash-arch-fill {
+  animation: splash-fade-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.1s forwards;
+}
+
+/* 2. 0.4s - 0.9s: Inner Details (M, diamond, gold line + dot) */
+.splash-inner-details {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.95);
+}
+
+.splash-overlay--started .splash-inner-details {
+  animation: splash-inner-reveal 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+}
+
+/* 3. 0.7s - 1.3s: Brand Name Reveal */
+.splash-divider {
+  stroke-dasharray: 288;
+  stroke-dashoffset: 288;
+}
+
+.splash-overlay--started .splash-divider {
+  animation: splash-draw-divider 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+}
+
+.splash-overlay--started .splash-brand {
+  animation: splash-brand-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.75s forwards;
+}
+
+.splash-overlay--started .splash-tag {
+  animation: splash-tag-settle 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+}
+
+/* Reduced motion: static final logo, gentle fade exit */
+.splash-overlay--reduced .splash-arch-outline,
+.splash-overlay--reduced .splash-divider {
+  stroke-dashoffset: 0 !important;
+  animation: none !important;
+}
+
+.splash-overlay--reduced .splash-arch-fill,
+.splash-overlay--reduced .splash-inner-details,
+.splash-overlay--reduced .splash-brand,
+.splash-overlay--reduced .splash-tag {
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+}
+
+.splash-overlay--reduced.splash-overlay--exiting {
+  transform: none !important;
+  opacity: 0 !important;
+  transition: opacity 0.35s ease !important;
+}
+
+@keyframes splash-draw-arch {
+  from {
+    stroke-dashoffset: 347;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splash-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splash-inner-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes splash-draw-divider {
+  from {
+    stroke-dashoffset: 288;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes splash-brand-rise {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes splash-tag-settle {
+  from {
+    opacity: 0;
+    letter-spacing: 12.5px;
+  }
+
+  to {
+    opacity: 1;
+    letter-spacing: 9.5px;
   }
 }
 
