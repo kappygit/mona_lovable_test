@@ -11,13 +11,11 @@ function SplashHookProbe() {
 describe("Inline splash coordination (useSplashDone & Reveal gating)", () => {
   beforeEach(() => {
     delete (window as Window & { __mcSplashDone?: boolean }).__mcSplashDone;
-    document.documentElement.classList.remove("mc-skip");
   });
 
   afterEach(() => {
     document.getElementById("splash")?.remove();
     delete (window as Window & { __mcSplashDone?: boolean }).__mcSplashDone;
-    document.documentElement.classList.remove("mc-skip");
     vi.unstubAllGlobals();
   });
 

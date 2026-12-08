@@ -16,7 +16,6 @@ import { Header, Footer, FloatingWhatsApp } from "@/components/site/Layout";
 import ImpeccableLiveRoot from "../impeccable/ImpeccableLiveRoot";
 
 const SPLASH_CSS = `
-html.mc-skip #splash{display:none!important}
 body.mc-lock{overflow:hidden}
 #splash{position:fixed;inset:0;z-index:9999;background:#FBF5EC;display:grid;place-items:center;height:100vh;height:100dvh;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(16px,env(safe-area-inset-left,0px));touch-action:none;overscroll-behavior:none;overflow:hidden;opacity:1;transition:opacity 0.5s ease}
 #splash.mc-out{opacity:0;pointer-events:none}
@@ -113,21 +112,14 @@ const SPLASH_SCRIPT = `(function(){
   var splash = document.getElementById("splash");
   var done = function(){
     document.body.classList.remove("mc-lock");
-    document.documentElement.classList.remove("mc-skip");
     if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
     window.__mcSplashDone = true;
     window.dispatchEvent(new Event("splash-done"));
   };
-  var seen = false;
-  try { seen = sessionStorage.getItem("splashSeen") === "1"; } catch(e){}
-  if (!splash || seen) {
-    window.__mcSplashDone = true;
-    window.dispatchEvent(new Event("splash-done"));
-    if (window.__mcAppReady) { done(); }
-    else { window.addEventListener("app-ready", function(){ setTimeout(done, 0); }, { once: true }); }
+  if (!splash || window.__mcSplashDone) {
+    done();
     return;
   }
-  try { sessionStorage.setItem("splashSeen", "1"); } catch(e){}
   document.body.classList.add("mc-lock");
   var reduced = typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var t0 = Date.now();
@@ -335,11 +327,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `try{if(sessionStorage.getItem("splashSeen")==="1")document.documentElement.className+=" mc-skip"}catch(e){}`,
-          }}
-        />
         <style dangerouslySetInnerHTML={{ __html: SPLASH_CSS }} />
         <HeadContent />
       </head>

@@ -7,8 +7,7 @@ type SplashWindow = Window & {
 export function isSplashGone(): boolean {
   if (typeof window === "undefined") return false;
   if ((window as SplashWindow).__mcSplashDone) return true;
-  if (!document.getElementById("splash")) return true;
-  return document.documentElement.classList.contains("mc-skip");
+  return !document.getElementById("splash");
 }
 
 export function useSplashDone(): boolean {
