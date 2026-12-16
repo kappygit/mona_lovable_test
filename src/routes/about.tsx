@@ -39,6 +39,7 @@ function About() {
           width={1536}
           height={1024}
           loading="lazy"
+          decoding="async"
           className="aspect-[3/2] w-full rounded-xl object-cover shadow-card"
         />
         <div className="space-y-4 text-base leading-relaxed text-muted-foreground md:text-lg">

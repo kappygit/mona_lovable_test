@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X, MessageCircle, Instagram, ExternalLink, Film } from "lucide-react";
 import { instagramEmbedUrl, site, whatsappLink } from "@/content/site";
 
@@ -14,6 +14,20 @@ const nav = [
 
 export function Header() {
   const [open, setOpen] = useState(false);
+  const menuBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        requestAnimationFrame(() => menuBtnRef.current?.focus());
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/92 backdrop-blur-md">
       <div className="mx-auto flex min-h-[72px] max-w-6xl items-center justify-between gap-2 px-4 py-2.5">
@@ -46,23 +60,26 @@ export function Header() {
           <Link
             to="/enquiry"
             search={{}}
-            className="btn-primary min-h-0! px-4! py-2! text-sm whitespace-nowrap"
+            className="btn-primary min-h-10! px-3.5! py-2! text-sm whitespace-nowrap"
           >
             Enquire
           </Link>
           <button
+            ref={menuBtnRef}
             type="button"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
+            aria-controls="mobile-nav"
             onClick={() => setOpen(!open)}
             className="grid h-11 w-11 place-items-center rounded-md text-foreground"
           >
-            {open ? <X /> : <Menu />}
+            {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           </button>
         </div>
       </div>
       {open && (
         <nav
+          id="mobile-nav"
           className="border-t border-border bg-background px-4 pb-4 lg:hidden"
           aria-label="Mobile"
         >
@@ -72,6 +89,10 @@ export function Header() {
               to={n.to}
               onClick={() => setOpen(false)}
               className="block border-b border-border py-3 text-base text-foreground"
+              activeProps={{
+                className: "block border-b border-border py-3 text-base font-medium text-primary",
+              }}
+              activeOptions={{ exact: true }}
             >
               {n.label}
             </Link>
@@ -102,27 +123,37 @@ export function Footer() {
           </p>
         </div>
         <div className="flex flex-col justify-between gap-6 md:items-end">
-          <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground">
-            <Link to="/gallery" className="hover:text-foreground">
+          <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">
+            <Link to="/gallery" className="inline-flex min-h-11 items-center hover:text-foreground">
               Gallery
             </Link>
-            <Link to="/services" className="hover:text-foreground">
+            <Link
+              to="/services"
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+            >
               Services
             </Link>
-            <Link to="/measurements" className="hover:text-foreground">
+            <Link
+              to="/measurements"
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+            >
               Measurement Guide
             </Link>
-            <Link to="/enquiry" search={{}} className="hover:text-foreground">
+            <Link
+              to="/enquiry"
+              search={{}}
+              className="inline-flex min-h-11 items-center hover:text-foreground"
+            >
               Order Enquiry
             </Link>
           </div>
           <div className="flex flex-wrap gap-3">
             <a href={whatsappLink()} target="_blank" rel="noreferrer" className="btn-outline">
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
               WhatsApp
             </a>
             <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="btn-outline">
-              <Instagram className="h-4 w-4" />@{site.instagramHandle}
+              <Instagram className="h-4 w-4" aria-hidden="true" />@{site.instagramHandle}
             </a>
           </div>
         </div>
@@ -140,7 +171,7 @@ export function FloatingWhatsApp() {
       aria-label="Message on WhatsApp"
       className="fixed right-4 bottom-4 z-30 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-elegant transition-transform hover:scale-105"
     >
-      <MessageCircle className="h-6 w-6" />
+      <MessageCircle className="h-6 w-6" aria-hidden="true" />
     </a>
   );
 }
@@ -208,7 +239,15 @@ export function VideoSlot({
   return (
     <div className={`${cls} relative border border-border shadow-card`}>
       {poster ? (
-        <img src={poster} alt={label} className="h-full w-full object-cover" loading="lazy" />
+        <img
+          src={poster}
+          alt={label}
+          width={243}
+          height={226}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover"
+        />
       ) : null}
       <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-foreground/85 via-foreground/25 to-transparent p-5 text-background">
         <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-background/15 px-3 py-1 text-xs font-medium backdrop-blur-xs">
@@ -223,11 +262,11 @@ export function VideoSlot({
           href={igHref}
           target="_blank"
           rel="noreferrer"
-          className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-background px-4 py-2 text-xs font-medium text-foreground transition-opacity hover:opacity-90"
+          className="mt-3 inline-flex min-h-11 w-fit items-center gap-1.5 rounded-full bg-background px-4 py-2.5 text-xs font-medium text-foreground transition-opacity hover:opacity-90"
         >
-          <Instagram className="h-3.5 w-3.5" />
+          <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
           Watch Instagram Reels
-          <ExternalLink className="h-3 w-3 opacity-70" />
+          <ExternalLink className="h-3 w-3 opacity-70" aria-hidden="true" />
         </a>
       </div>
     </div>

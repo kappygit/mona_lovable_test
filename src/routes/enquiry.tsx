@@ -89,11 +89,12 @@ function EnquiryPage() {
 
   const Err = ({ k }: { k: keyof Enquiry }) =>
     errors[k] ? (
-      <p id={`e-${k}`} className="mt-1 text-sm text-destructive">
+      <p id={`e-${k}`} role="alert" className="mt-1 text-sm text-destructive">
         {errors[k]}
       </p>
     ) : null;
   const label = "mb-1 block text-sm font-medium";
+  const errorCount = Object.keys(errors).length;
 
   return (
     <>
@@ -103,6 +104,11 @@ function EnquiryPage() {
         text="Filling this form prepares your details in a WhatsApp message — just tap Send."
       />
       <form onSubmit={submit} noValidate className="mx-auto grid max-w-2xl gap-5 px-4">
+        <div aria-live="polite" className="sr-only">
+          {errorCount > 0
+            ? `Please fix ${errorCount} required ${errorCount === 1 ? "field" : "fields"} before sending.`
+            : ""}
+        </div>
         <div>
           <label htmlFor="f-name" className={label}>
             Name *
@@ -112,7 +118,9 @@ function EnquiryPage() {
             className="field"
             value={f.name}
             onChange={(e) => set("name", e.target.value)}
+            aria-required="true"
             aria-invalid={!!errors.name}
+            aria-describedby={errors.name ? "e-name" : undefined}
             autoComplete="name"
           />
           <Err k="name" />
@@ -128,7 +136,9 @@ function EnquiryPage() {
             className="field"
             value={f.phone}
             onChange={(e) => set("phone", e.target.value)}
+            aria-required="true"
             aria-invalid={!!errors.phone}
+            aria-describedby={errors.phone ? "e-phone" : undefined}
             autoComplete="tel"
           />
           <Err k="phone" />
@@ -142,7 +152,9 @@ function EnquiryPage() {
             className="field"
             value={f.service}
             onChange={(e) => set("service", e.target.value)}
+            aria-required="true"
             aria-invalid={!!errors.service}
+            aria-describedby={errors.service ? "e-service" : undefined}
           >
             <option value="">Choose…</option>
             {serviceNames.map((s) => (
@@ -228,15 +240,21 @@ function EnquiryPage() {
           />
         </div>
         <div>
-          <label className="flex items-start gap-3 text-sm">
+          <label
+            htmlFor="f-consent"
+            className="flex min-h-11 cursor-pointer items-start gap-3 py-1 text-sm"
+          >
             <input
               id="f-consent"
               type="checkbox"
-              className="mt-1 h-5 w-5 accent-primary"
+              className="mt-0.5 h-5 w-5 shrink-0 accent-primary"
               checked={f.consent}
               onChange={(e) => set("consent", e.target.checked)}
+              aria-required="true"
+              aria-invalid={!!errors.consent}
+              aria-describedby={errors.consent ? "e-consent" : undefined}
             />
-            I agree to be contacted regarding my order using these details.
+            <span>I agree to be contacted regarding my order using these details.</span>
           </label>
           <Err k="consent" />
         </div>
@@ -261,7 +279,7 @@ function Choice({
 }) {
   return (
     <label
-      className={`cursor-pointer rounded-full border px-4 py-2 text-sm ${checked ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card"}`}
+      className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 py-2 text-sm focus-within:ring-2 focus-within:ring-ring ${checked ? "border-primary bg-accent text-accent-foreground" : "border-border bg-card"}`}
     >
       <input
         type="radio"

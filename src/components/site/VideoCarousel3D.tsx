@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { motion, useReducedMotion, type PanInfo } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, Volume2, VolumeX } from "lucide-react";
 import { useSplashDone } from "@/hooks/use-splash-done";
@@ -107,27 +114,23 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
     return () => window.clearInterval(interval);
   }, [isDragging, isHovered, isInView, navigate, prefersReducedMotion, splashDone, videos.length]);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!isInView || event.altKey || event.ctrlKey || event.metaKey) return;
-      const target = event.target;
-      if (
-        target instanceof HTMLElement &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-      ) {
-        return;
-      }
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        navigate(-1);
-      } else if (event.key === "ArrowRight") {
-        event.preventDefault();
-        navigate(1);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isInView, navigate]);
+  const handleSectionKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+    ) {
+      return;
+    }
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      navigate(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      navigate(1);
+    }
+  };
 
   useEffect(() => {
     hasEntered.current = true;
@@ -167,6 +170,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
       ref={carouselRef}
       className="mx-auto w-full max-w-6xl px-4"
       aria-label="Video highlights"
+      onKeyDown={handleSectionKeyDown}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => {
         setIsHovered(false);
@@ -184,6 +188,8 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
           dragElastic={0.2}
           onDragStart={() => setIsDragging(true)}
           onDragEnd={(_event, info) => handleDragEnd(info)}
+          onPointerCancel={() => setIsDragging(false)}
+          onBlur={() => setIsDragging(false)}
           style={{ cursor: isDragging ? "grabbing" : "grab" }}
         >
           {videos.map((video, index) => {
@@ -197,9 +203,13 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
             return (
               <motion.div
                 key={video.id}
-                className="absolute left-1/2 top-1/2 w-[min(72vw,320px)] [transform-style:preserve-3d] will-change-transform"
+                className={`absolute left-1/2 top-1/2 w-[min(72vw,320px)] [transform-style:preserve-3d] ${
+                  isDragging ? "will-change-transform" : ""
+                }`}
                 initial={
-                  prefersReducedMotion ? false : { opacity: 0, scale: 0.72, x: position * 34, y: 0 }
+                  prefersReducedMotion
+                    ? false
+                    : { opacity: 0, scale: isCenter ? 0.9 : 0.78, x: position * 34, y: 0 }
                 }
                 animate={{
                   opacity: isVisible ? (isCenter ? 1 : 0.6) : 0,
@@ -266,7 +276,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
                     }}
                   />
                   {video.title && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-6 pb-6 pt-16 text-white">
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/75 to-transparent px-6 pb-6 pt-16 text-background">
                       <p className="font-display text-xl">{video.title}</p>
                     </div>
                   )}
@@ -277,7 +287,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
                         event.stopPropagation();
                         playVideo(video, index, true);
                       }}
-                      className="absolute inset-0 flex items-center justify-center bg-black/35 text-white"
+                      className="absolute inset-0 flex items-center justify-center bg-foreground/35 text-background"
                       aria-label={`Play ${video.title ?? "video"}`}
                     >
                       {video.poster && (
@@ -287,7 +297,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
                           className="absolute inset-0 h-full w-full object-cover"
                         />
                       )}
-                      <span className="relative grid h-14 w-14 place-items-center rounded-full bg-black/55 backdrop-blur-sm">
+                      <span className="relative grid h-14 w-14 place-items-center rounded-full bg-foreground/55 backdrop-blur-sm">
                         <Play className="ml-1 h-6 w-6 fill-current" aria-hidden="true" />
                       </span>
                     </button>
@@ -306,7 +316,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
                         event.stopPropagation();
                         setSoundEnabled((enabled) => !enabled);
                       }}
-                      className="absolute top-4 right-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75"
+                      className="absolute top-4 right-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-foreground/55 text-background backdrop-blur-sm transition-colors hover:bg-foreground/75"
                       aria-label={soundEnabled ? "Mute video" : "Unmute video"}
                       aria-pressed={soundEnabled}
                     >
@@ -330,7 +340,7 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
               aria-label="Previous video"
               className="absolute top-1/2 left-2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-card transition-colors hover:bg-secondary sm:left-4"
             >
-              <ChevronLeft className="h-5 w-5" />
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
             </button>
             <button
               type="button"
@@ -338,28 +348,36 @@ export function VideoCarousel3D({ videos, aspectRatio = "9 / 16" }: VideoCarouse
               aria-label="Next video"
               className="absolute top-1/2 right-2 z-10 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full border border-border bg-background/90 text-foreground shadow-card transition-colors hover:bg-secondary sm:right-4"
             >
-              <ChevronRight className="h-5 w-5" />
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </>
         )}
       </div>
       {videos.length > 1 && (
-        <div className="mt-4 flex justify-center gap-2" aria-label="Choose a video">
-          {videos.map((video, index) => (
-            <button
-              key={video.id}
-              type="button"
-              onClick={() => {
-                setActiveIndex(index);
-                setSoundEnabled(false);
-              }}
-              aria-label={`Go to video ${index + 1}`}
-              aria-current={index === activeIndex ? "true" : undefined}
-              className={`h-2.5 rounded-full transition-all ${
-                index === activeIndex ? "w-7 bg-primary" : "w-2.5 bg-border hover:bg-primary/50"
-              }`}
-            />
-          ))}
+        <div className="mt-2 flex justify-center gap-1" aria-label="Choose a video">
+          {videos.map((video, index) => {
+            const active = index === activeIndex;
+            return (
+              <button
+                key={video.id}
+                type="button"
+                onClick={() => {
+                  setActiveIndex(index);
+                  setSoundEnabled(false);
+                }}
+                aria-label={`Go to video ${index + 1}`}
+                aria-current={active ? "true" : undefined}
+                className="inline-flex min-h-11 min-w-6 items-center justify-center px-1 focus-visible:rounded-full"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2.5 rounded-full transition-all ${
+                    active ? "w-7 bg-primary" : "w-2.5 bg-border hover:bg-primary/50"
+                  }`}
+                />
+              </button>
+            );
+          })}
         </div>
       )}
     </section>

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Instagram } from "lucide-react";
 import { categories, gallery, site } from "@/content/site";
 import { PageHeader } from "@/components/site/Layout";
-import { GalleryCard, GalleryLightbox } from "@/components/site/Showcase";
+import { CategoryTabs, GalleryCard, GalleryLightbox } from "@/components/site/Showcase";
 
 type GallerySearch = { category?: string };
 
@@ -47,7 +47,17 @@ function Gallery() {
     setIdx(null);
   }, [initialCat]);
 
-  const chips = ["All", ...categories.filter((c) => gallery.some((g) => g.category === c))];
+  const chips = useMemo(
+    () => ["All", ...categories.filter((c) => gallery.some((g) => g.category === c))],
+    [],
+  );
+  const chipCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: gallery.length };
+    for (const c of chips) {
+      if (c !== "All") counts[c] = gallery.filter((g) => g.category === c).length;
+    }
+    return counts;
+  }, [chips]);
   const items = useMemo(
     () =>
       gallery.filter((g) => {
@@ -66,43 +76,23 @@ function Gallery() {
       />
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div
-            className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
-            role="tablist"
-            aria-label="Categories"
-          >
-            {chips.map((c) => {
-              const count =
-                c === "All" ? gallery.length : gallery.filter((g) => g.category === c).length;
-              const selected = cat === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => {
-                    setCat(c);
-                    setIdx(null);
-                  }}
-                  className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors ${
-                    selected
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border bg-card hover:bg-secondary"
-                  }`}
-                >
-                  <span>{c}</span>
-                  <span
-                    className={`text-xs tabular-nums ${selected ? "opacity-85" : "text-muted-foreground"}`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+          <CategoryTabs
+            tabs={chips}
+            active={cat}
+            counts={chipCounts}
+            onChange={(next) => {
+              setCat(next);
+              setIdx(null);
+            }}
+            panelId="gallery-grid-panel"
+            label="Categories"
+          />
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="flex flex-wrap items-center gap-2"
+            role="group"
+            aria-label="Filter by source"
+          >
             {(
               [
                 { id: "all", label: "All" },
@@ -114,11 +104,12 @@ function Gallery() {
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={mediaFilter === opt.id}
                 onClick={() => {
                   setMediaFilter(opt.id);
                   setIdx(null);
                 }}
-                className={`h-9 rounded-full px-3.5 text-xs font-medium transition-colors ${
+                className={`min-h-11 rounded-full px-4 text-xs font-medium transition-colors ${
                   mediaFilter === opt.id
                     ? "bg-foreground text-background"
                     : "border border-border bg-card text-muted-foreground hover:text-foreground"
@@ -130,7 +121,11 @@ function Gallery() {
           </div>
         </div>
 
-        <div className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+        <div
+          id="gallery-grid-panel"
+          role="tabpanel"
+          className="mt-7 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-5 lg:grid-cols-4"
+        >
           {items.map((g, i) => (
             <GalleryCard key={g.id} item={g} onSelect={() => setIdx(i)} priority={i < 4} />
           ))}

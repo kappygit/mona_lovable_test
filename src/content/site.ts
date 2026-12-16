@@ -2,12 +2,12 @@
 import type { VideoCarouselItem } from "@/components/site/VideoCarousel3D";
 
 const lookbook = {
-  hero: "/lookbook/hero.jpg",
-  suit: "/lookbook/suit.jpg",
-  blouse: "/lookbook/blouse.jpg",
-  lehenga: "/lookbook/lehenga.jpg",
-  bridal: "/lookbook/bridal.jpg",
-  studio: "/lookbook/studio.jpg",
+  hero: "/lookbook/hero.webp",
+  suit: "/lookbook/suit.webp",
+  blouse: "/lookbook/blouse.webp",
+  lehenga: "/lookbook/lehenga.webp",
+  bridal: "/lookbook/bridal.webp",
+  studio: "/lookbook/studio.webp",
 };
 
 export const site = {
@@ -28,8 +28,8 @@ export const site = {
   images: {
     hero: lookbook.hero,
     studio: lookbook.studio,
-    instagramStudio: "/instagram/studio-measuring-reel.jpg",
-    heroVideoPoster: "/videos/mohini-video-poster.jpg",
+    instagramStudio: "/instagram/studio-measuring-reel.webp",
+    heroVideoPoster: "/videos/mohini-video-poster.webp",
   },
   // Place your MP4 at public/videos/mohini-video.mp4 (served at /videos/mohini-video.mp4).
   heroVideo: "/videos/mohini-video.mp4",
@@ -39,9 +39,9 @@ export const site = {
 };
 
 export const videos: VideoCarouselItem[] = [
-  { id: "video-1", src: "/videos/video-1.mp4" },
-  { id: "video-2", src: "/videos/video-2.mp4" },
-  { id: "video-3", src: "/videos/video-3.mp4" },
+  { id: "video-1", src: "/videos/video-1.mp4", poster: "/videos/video-1-poster.webp" },
+  { id: "video-2", src: "/videos/video-2.mp4", poster: "/videos/video-2-poster.webp" },
+  { id: "video-3", src: "/videos/video-3.mp4", poster: "/videos/video-3-poster.webp" },
 ];
 
 export const whatsappLink = (text?: string) =>
@@ -155,7 +155,7 @@ export const gallery: GalleryItem[] = [
     id: "white-gold-lehenga",
     type: "image",
     source: "reel",
-    src: "/instagram/white-gold-lehenga-reel.jpg",
+    src: "/instagram/white-gold-lehenga-reel.webp",
     title: "Ivory & Gold Pearl Bridal Lehenga",
     category: "Bridal",
     description:
@@ -168,7 +168,7 @@ export const gallery: GalleryItem[] = [
     id: "blue-twirl-lehenga",
     type: "image",
     source: "reel",
-    src: "/instagram/blue-twirl-lehenga-reel.jpg",
+    src: "/instagram/blue-twirl-lehenga-reel.webp",
     title: "Powder Blue Floral Twirl Lehenga",
     category: "Lehengas",
     description:
@@ -181,7 +181,7 @@ export const gallery: GalleryItem[] = [
     id: "maroon-zari-blouse",
     type: "image",
     source: "reel",
-    src: "/instagram/maroon-zari-blouse-reel.jpg",
+    src: "/instagram/maroon-zari-blouse-reel.webp",
     title: "Maroon Pearl-Cutwork Bridal Blouse",
     category: "Bridal",
     description:
@@ -194,7 +194,7 @@ export const gallery: GalleryItem[] = [
     id: "pink-festive-lehenga",
     type: "image",
     source: "post",
-    src: "/instagram/pink-festive-lehenga.jpg",
+    src: "/instagram/pink-festive-lehenga.webp",
     title: "Rani Pink Net Lehenga & Gold Dupatta",
     category: "Lehengas",
     description:
@@ -207,7 +207,7 @@ export const gallery: GalleryItem[] = [
     id: "pink-alia-anarkali",
     type: "image",
     source: "post",
-    src: "/instagram/pink-alia-anarkali.jpg",
+    src: "/instagram/pink-alia-anarkali.webp",
     instagramUrl: "https://www.instagram.com/mohini_creation15/p/DUOGOXzk2_1/",
     title: "Blush Pink Floral Alia-Cut Anarkali",
     category: "Suits & Kurtis",
@@ -221,7 +221,7 @@ export const gallery: GalleryItem[] = [
     id: "pink-mirror-sharara",
     type: "image",
     source: "reel",
-    src: "/instagram/pink-mirror-sharara-reel.jpg",
+    src: "/instagram/pink-mirror-sharara-reel.webp",
     title: "Rose Pink Mirror-Work Kurta & Palazzo",
     category: "Suits & Kurtis",
     description:
@@ -234,7 +234,7 @@ export const gallery: GalleryItem[] = [
     id: "plum-zardosi-blouse",
     type: "image",
     source: "post",
-    src: "/instagram/plum-zardosi-blouse.jpg",
+    src: "/instagram/plum-zardosi-blouse.webp",
     title: "Plum Zardosi V-Back Designer Blouse",
     category: "Blouses",
     description:
@@ -247,7 +247,7 @@ export const gallery: GalleryItem[] = [
     id: "purple-kids-coord",
     type: "image",
     source: "post",
-    src: "/instagram/purple-kids-coord.jpg",
+    src: "/instagram/purple-kids-coord.webp",
     title: "Purple Gota-Border Kids Co-ord & Scrunchie",
     category: "Kids Wear",
     description:
@@ -260,7 +260,7 @@ export const gallery: GalleryItem[] = [
     id: "lavender-shimmer-blouse",
     type: "image",
     source: "reel",
-    src: "/instagram/lavender-shimmer-blouse-reel.jpg",
+    src: "/instagram/lavender-shimmer-blouse-reel.webp",
     title: "Lavender Shimmer Sweetheart Blouse",
     category: "Blouses",
     description:
@@ -273,7 +273,7 @@ export const gallery: GalleryItem[] = [
     id: "teal-mirror-blouse",
     type: "image",
     source: "reel",
-    src: "/instagram/teal-mirror-blouse-reel.jpg",
+    src: "/instagram/teal-mirror-blouse-reel.webp",
     title: "Teal Mirror & Zari Designer Blouse",
     category: "Blouses",
     description:
@@ -286,7 +286,7 @@ export const gallery: GalleryItem[] = [
     id: "rani-shimmer-blouse",
     type: "image",
     source: "post",
-    src: "/instagram/rani-shimmer-blouse.jpg",
+    src: "/instagram/rani-shimmer-blouse.webp",
     title: "Rani Pink Shimmer Tissue Blouse",
     category: "Blouses",
     description:
@@ -299,7 +299,7 @@ export const gallery: GalleryItem[] = [
     id: "mauve-floral-lehenga",
     type: "image",
     source: "reel",
-    src: "/instagram/mauve-floral-lehenga-reel.jpg",
+    src: "/instagram/mauve-floral-lehenga-reel.webp",
     title: "Mauve Multi-Floral Embroidered Lehenga",
     category: "Lehengas",
     description:
@@ -312,7 +312,7 @@ export const gallery: GalleryItem[] = [
     id: "green-pattu-lehenga",
     type: "image",
     source: "post",
-    src: "/instagram/green-pattu-lehenga.jpg",
+    src: "/instagram/green-pattu-lehenga.webp",
     title: "Forest Green Silk Zari Lehenga",
     category: "Lehengas",
     description:
@@ -325,7 +325,7 @@ export const gallery: GalleryItem[] = [
     id: "black-blockprint-suit",
     type: "image",
     source: "post",
-    src: "/instagram/black-blockprint-suit.jpg",
+    src: "/instagram/black-blockprint-suit.webp",
     instagramUrl: "https://www.instagram.com/mohini_creation15/p/DK1Laf0tgby/",
     title: "Black & White Block-Print Kurta Set",
     category: "Suits & Kurtis",
@@ -339,7 +339,7 @@ export const gallery: GalleryItem[] = [
     id: "monochrome-kurta-collage",
     type: "image",
     source: "post",
-    src: "/instagram/monochrome-kurta-collage.jpg",
+    src: "/instagram/monochrome-kurta-collage.webp",
     title: "Monochrome Geometric Bell-Sleeve Set",
     category: "Suits & Kurtis",
     description:
@@ -352,7 +352,7 @@ export const gallery: GalleryItem[] = [
     id: "navy-daisy-frock",
     type: "image",
     source: "post",
-    src: "/instagram/navy-daisy-frock.jpg",
+    src: "/instagram/navy-daisy-frock.webp",
     title: "Navy Daisy Bow Frock & Scrunchie",
     category: "Kids Wear",
     description:
@@ -365,7 +365,7 @@ export const gallery: GalleryItem[] = [
     id: "navy-polka-frock",
     type: "image",
     source: "post",
-    src: "/instagram/navy-polka-frock.jpg",
+    src: "/instagram/navy-polka-frock.webp",
     title: "Navy Foil-Dot Flared Party Frock",
     category: "Kids Wear",
     description:
@@ -380,6 +380,8 @@ export type Service = {
   name: string;
   description: string;
   image?: string;
+  imageWidth?: number;
+  imageHeight?: number;
   category?: Category;
 };
 
@@ -389,12 +391,16 @@ export const services: Service[] = [
     description:
       "Complete outfits tailored from your own design idea or inspiration reference to your exact measurements.",
     image: lookbook.hero,
+    imageWidth: 1024,
+    imageHeight: 1536,
   },
   {
     name: "Blouse Stitching",
     description:
       "Custom saree and lehenga blouses featuring sweetheart backs, scalloped pearl cutwork, dori latkans, and zardosi detailing.",
     image: lookbook.blouse,
+    imageWidth: 1024,
+    imageHeight: 1536,
     category: "Blouses",
   },
   {
@@ -402,6 +408,8 @@ export const services: Service[] = [
     description:
       "Alia-cut anarkalis, mirror-work palazzo sets, and breathable cotton daily-wear suits from your fabric.",
     image: lookbook.suit,
+    imageWidth: 1024,
+    imageHeight: 1536,
     category: "Suits & Kurtis",
   },
   {
@@ -409,20 +417,26 @@ export const services: Service[] = [
     description:
       "Full-flare festive and bridal lehenga design and stitching customized for your celebration.",
     image: lookbook.lehenga,
+    imageWidth: 1024,
+    imageHeight: 1536,
     category: "Lehengas",
   },
   {
     name: "Kids Ethnic & Frocks",
     description:
       "Girls party frocks, festive co-ord sets, and matching scrunchies sewn with soft, comfortable finishing.",
-    image: "/instagram/purple-kids-coord.jpg",
+    image: "/instagram/purple-kids-coord.webp",
+    imageWidth: 224,
+    imageHeight: 158,
     category: "Kids Wear",
   },
   {
     name: "Alterations",
     description:
       "Precision fitting adjustments, sleeve alterations, and finishing refinements for existing outfits.",
-    image: "/instagram/studio-measuring-reel.jpg",
+    image: "/instagram/studio-measuring-reel.webp",
+    imageWidth: 243,
+    imageHeight: 226,
   },
 ];
 

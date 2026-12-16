@@ -4,7 +4,7 @@ import { ArrowRight, ExternalLink, Instagram } from "lucide-react";
 import { categories, gallery, orderSteps, services, site } from "@/content/site";
 import { VideoSlot } from "@/components/site/Layout";
 import { Reveal } from "@/components/site/Reveal";
-import { GalleryCard } from "@/components/site/Showcase";
+import { CategoryTabs, GalleryCard, ServiceCard } from "@/components/site/Showcase";
 
 const GalleryLightbox = lazy(() =>
   import("@/components/site/Showcase").then((m) => ({ default: m.GalleryLightbox })),
@@ -25,6 +25,14 @@ export default function HomeBelowFold() {
     () => (igTab === "all" ? instagramItems : instagramItems.filter((g) => g.source === igTab)),
     [igTab, instagramItems],
   );
+  const categoryTabs = useMemo(() => ["All", ...categories], []);
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { All: gallery.length };
+    for (const c of categories) {
+      counts[c] = gallery.filter((g) => g.category === c).length;
+    }
+    return counts;
+  }, []);
   const categoryItems = useMemo(() => {
     if (activeCategory === "All") return gallery.slice(0, 8);
     return gallery.filter((g) => g.category === activeCategory).slice(0, 8);
@@ -50,7 +58,7 @@ export default function HomeBelowFold() {
           <Reveal direction="up">
             <Link
               to="/gallery"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               View all
             </Link>
@@ -115,8 +123,9 @@ export default function HomeBelowFold() {
               <button
                 key={t.id}
                 type="button"
+                aria-pressed={igTab === t.id}
                 onClick={() => setIgTab(t.id)}
-                className={`h-9 rounded-full border px-4 text-xs font-medium tabular-nums transition-colors ${
+                className={`min-h-11 rounded-full border px-4 text-xs font-medium tabular-nums transition-colors ${
                   igTab === t.id
                     ? "border-primary bg-primary text-primary-foreground"
                     : "border-border bg-background text-foreground hover:bg-card"
@@ -162,47 +171,28 @@ export default function HomeBelowFold() {
             <Link
               to="/gallery"
               search={activeCategory === "All" ? {} : { category: activeCategory }}
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               Full gallery ({gallery.length})
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </Reveal>
         </div>
 
-        <div
-          className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0"
-          role="tablist"
-        >
-          {["All", ...categories].map((cat) => {
-            const count =
-              cat === "All" ? gallery.length : gallery.filter((g) => g.category === cat).length;
-            const active = activeCategory === cat;
-            return (
-              <button
-                key={cat}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveCategory(cat)}
-                className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors ${
-                  active
-                    ? "border-primary bg-primary text-primary-foreground"
-                    : "border-border bg-card hover:bg-secondary"
-                }`}
-              >
-                <span>{cat}</span>
-                <span
-                  className={`text-xs tabular-nums ${active ? "opacity-85" : "text-muted-foreground"}`}
-                >
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <CategoryTabs
+          tabs={categoryTabs}
+          active={activeCategory}
+          counts={categoryCounts}
+          onChange={setActiveCategory}
+          panelId="home-category-panel"
+          label="Browse creations by category"
+        />
 
-        <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+        <div
+          id="home-category-panel"
+          role="tabpanel"
+          className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5"
+        >
           {categoryItems.map((item, idx) => (
             <Reveal
               key={activeCategory + item.id}
@@ -224,7 +214,7 @@ export default function HomeBelowFold() {
           <Reveal direction="up">
             <Link
               to="/services"
-              className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               All services
             </Link>
@@ -237,43 +227,7 @@ export default function HomeBelowFold() {
               direction={idx % 2 === 0 ? "left" : "right"}
               className="h-full w-full"
             >
-              <article className="h-full overflow-hidden rounded-xl border border-border bg-card">
-                {s.image && (
-                  <img
-                    src={s.image}
-                    alt={s.name}
-                    width={1024}
-                    height={1536}
-                    loading="lazy"
-                    decoding="async"
-                    className="aspect-[16/10] w-full object-cover object-top"
-                  />
-                )}
-                <div className="p-5">
-                  <h3 className="font-display text-2xl font-semibold">{s.name}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                    {s.description}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <Link
-                      to="/enquiry"
-                      search={{ service: s.name }}
-                      className="text-sm font-medium text-primary hover:underline"
-                    >
-                      Enquire now
-                    </Link>
-                    {s.category && (
-                      <Link
-                        to="/gallery"
-                        search={{ category: s.category }}
-                        className="text-sm text-muted-foreground hover:text-foreground"
-                      >
-                        View {s.category}
-                      </Link>
-                    )}
-                  </div>
-                </div>
-              </article>
+              <ServiceCard service={s} headingLevel="h3" imageAspectClass="aspect-[16/10]" />
             </Reveal>
           ))}
         </div>
@@ -307,7 +261,7 @@ export default function HomeBelowFold() {
               Send Order Enquiry
             </Link>
             <a href={site.instagramUrl} target="_blank" rel="noreferrer" className="btn-outline">
-              <Instagram className="h-4 w-4" />
+              <Instagram className="h-4 w-4" aria-hidden="true" />
               Follow on Instagram
             </a>
           </div>

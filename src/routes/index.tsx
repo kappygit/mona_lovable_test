@@ -52,9 +52,9 @@ function Home() {
             href={site.instagramUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-secondary"
           >
-            <Instagram className="h-3.5 w-3.5 text-primary" />
+            <Instagram className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
             <span>{site.signature}</span>
             <span className="text-muted-foreground">· @{site.instagramHandle}</span>
           </a>
@@ -67,7 +67,7 @@ function Home() {
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
             <Link to="/gallery" className="btn-primary">
               View Designs
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <a
               href={whatsappLink("Hello, I would like to enquire about a custom outfit.")}
@@ -75,7 +75,7 @@ function Home() {
               rel="noreferrer"
               className="btn-outline"
             >
-              <MessageCircle className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
               Ask on WhatsApp
             </a>
           </div>
@@ -120,7 +120,7 @@ function Home() {
         <div className="mb-6 text-center">
           <h2 className="font-display text-3xl font-semibold md:text-4xl">Video highlights</h2>
           <p className="mt-2 text-sm text-muted-foreground md:text-base">
-            Add a short introduction to your videos here.
+            Real drape, movement, and hand-finished craftsmanship from the studio.
           </p>
         </div>
         <Suspense
